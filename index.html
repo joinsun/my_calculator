@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="kream-calc" content="1">
 <title>크림 판매 정산 계산기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,6 +19,8 @@
   --accent:#1F4FD8;
   --accent-ink:#FFFFFF;
   --fee:#B4361C;
+  --warn:#A15C00;
+  --good:#1D7A46;
   color-scheme:light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -34,6 +37,8 @@
     --accent:#7DA2FF;
     --accent-ink:#0E1420;
     --fee:#FF8A6B;
+    --warn:#F0B35A;
+    --good:#5BD08B;
     color-scheme:dark;
   }
 }
@@ -47,6 +52,8 @@
   --accent:#7DA2FF;
   --accent-ink:#0E1420;
   --fee:#FF8A6B;
+  --warn:#F0B35A;
+  --good:#5BD08B;
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -154,7 +161,8 @@ td.fee{color:var(--fee)}
 .notes li{padding-left:14px;position:relative;margin-top:6px}
 .notes li::before{content:"";position:absolute;left:0;top:.7em;width:5px;height:1px;background:var(--muted)}
 
-.levels.cur{grid-template-columns:repeat(4,1fr)}
+.levels.cur{grid-template-columns:repeat(6,1fr)}
+@media (max-width:420px){.levels.cur{grid-template-columns:repeat(3,1fr)}}
 .buy{margin-top:0}
 .price input#price{font-size:1.6rem}
 .field-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -165,7 +173,7 @@ td.fee{color:var(--fee)}
 .level-select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .buy input{font-size:1.6rem}
 .fx{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:.84rem;color:var(--muted);white-space:nowrap}
-.buy-row{display:grid;grid-template-columns:minmax(0,1fr);align-items:end;gap:12px;margin-top:12px}
+.buy-row{display:grid;grid-template-columns:minmax(0,1fr);align-items:end;gap:12px;margin-top:0}
 .buy-row.fx-on{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 .buy-arrow{color:var(--muted);font-size:1.1rem;padding-bottom:10px}
 .buy-krw-box{display:flex;align-items:baseline;gap:8px;min-width:0;border-bottom:2px solid var(--line);padding-bottom:6px}
@@ -198,6 +206,239 @@ td.fee{color:var(--fee)}
 .rows .roi dd{color:var(--fee);font-weight:700}
 .rows .roi dd.pos{color:var(--accent)}
 
+/* 상단 탭 */
+.tabs{display:flex;gap:4px;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.tab{font:inherit;font-size:.95rem;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 14px;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:6px}
+
+/* 상품 검색 (UI) */
+.search-bar{display:flex;gap:8px}
+.search-input{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 14px}
+.search-input:focus-within{border-color:var(--accent)}
+.search-input svg{flex:none;color:var(--muted)}
+.search-input input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:1rem;color:var(--ink);padding:12px 0}
+.search-input input:focus{outline:none}
+.search-input input::placeholder{color:var(--muted)}
+.btn{font:inherit;font-size:.92rem;font-weight:600;color:var(--accent-ink);background:var(--accent);border:0;border-radius:10px;padding:0 18px;cursor:pointer;white-space:nowrap}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.search-help{margin:10px 0 0;font-size:.82rem;color:var(--muted)}
+
+.result{margin-top:20px}
+.product{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start}
+.thumb{width:96px;height:96px;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:contain;background:#fff}
+.p-brand{margin:0;font-size:.8rem;font-weight:600;color:var(--muted)}
+.p-name{margin:2px 0 0;font-size:1.05rem;font-weight:600;line-height:1.35;word-break:keep-all}
+.p-model{margin:4px 0 0;font-size:.82rem;color:var(--muted);word-break:break-all}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.stat dd.down{color:var(--accent)}
+.stat dd.up{color:var(--fee)}
+.p-sub{margin:2px 0 0;font-size:.82rem;color:var(--muted)}
+.p-link{display:inline-block;margin-top:6px;font-size:.82rem;font-weight:600;color:var(--accent);text-decoration:none}
+.p-link:hover{text-decoration:underline}
+.fetched{margin:14px 0 0;font-size:.78rem;color:var(--muted)}
+.trades table{font-size:.86rem}
+.trades td.topt,.trades th.topt{text-align:left;white-space:normal;color:var(--ink);word-break:keep-all}
+.trades td.tprice{color:var(--ink);font-weight:600}
+.stat dd.wrap{white-space:normal;word-break:keep-all}
+.trades td:first-child{white-space:nowrap}
+.card-actions{gap:8px;flex-wrap:wrap}
+.sec{margin-top:22px}
+.sec h3{margin:0 0 8px;font-size:.95rem;font-weight:600}
+.sec .table-wrap table{min-width:0;font-size:.86rem}
+.sec th,.sec td{padding:8px 6px}
+.sec td.l,.sec th.l{text-align:left;white-space:normal;word-break:keep-all}
+.sec td{color:var(--ink)}
+.sec td.mut{color:var(--muted)}
+.bids{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.bids h4{margin:0 0 4px;font-size:.84rem;font-weight:600;color:var(--muted)}
+.p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.p-info p,.p-info h2{margin:0;font-size:.95rem;line-height:1.5;font-weight:400;color:var(--muted)}
+.p-info .p-name{color:var(--ink);font-weight:600}
+.p-info .p-en{color:var(--ink)}
+.p-info .p-model{overflow-wrap:anywhere}
+@media (max-width:420px){.p-head{flex-direction:column;gap:10px}}
+.p-info{min-width:0}
+.p-btn{flex:none;text-decoration:none;display:inline-block}
+.p-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stat .sub{display:block;font-size:.76rem;font-weight:500;margin-top:2px;white-space:normal}
+.stat .sub.down{color:var(--accent)}
+.stat .sub.up{color:var(--fee)}
+.more{display:block;width:100%;margin-top:8px;font:inherit;font-size:.85rem;font-weight:600;color:var(--accent);background:var(--soft);border:0;border-radius:8px;padding:8px;cursor:pointer}
+.notfound{margin:12px 0 0;font-size:.86rem;color:var(--fee)}
+.notfound.info{color:var(--muted)}
+.notfound.ok{color:var(--good)}
+.btn-sm{font:inherit;font-size:.82rem;font-weight:600;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer;margin-top:12px}
+.btn-sm:disabled{opacity:.5;cursor:default}
+.ext-state{margin:10px 0 0;font-size:.8rem;color:var(--muted)}
+.ext-state .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--line);margin-right:6px;vertical-align:1px}
+.ext-state.on .dot{background:var(--good)}
+.btn:disabled{opacity:.6;cursor:progress}
+.fetched-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fetched-row .fetched{margin:14px 0 0}
+.notfound a{color:var(--accent);font-weight:600}
+@media (max-width:520px){.bids{grid-template-columns:minmax(0,1fr)}}
+.setup{margin-top:20px}
+.setup summary{cursor:pointer;font-weight:600;font-size:.95rem;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.setup summary::-webkit-details-marker{display:none}
+.setup summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);margin-right:4px}
+.setup[open] summary::after{transform:rotate(-135deg)}
+.setup h3{font-size:.9rem;margin:18px 0 6px}
+.setup ol{margin:0;padding-left:20px;font-size:.88rem;color:var(--muted)}
+.setup li{margin-top:4px}
+.bm{display:inline-block;margin:10px 0 2px;padding:8px 16px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:.9rem;text-decoration:none;cursor:grab}
+.copy-row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.copy-msg{font-size:.82rem;color:var(--accent)}
+.stat{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+.stat dt{font-size:.78rem;color:var(--muted)}
+.stat dd{margin:2px 0 0;font-size:1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trades-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 8px}
+.trades-head h3{margin:0;font-size:.95rem;font-weight:600}
+.trades table{min-width:0}
+.trades td,.trades th{text-align:right}
+.trades td:first-child,.trades th:first-child{text-align:left}
+.trades td{color:var(--muted)}
+.card-actions{display:flex;justify-content:flex-end;margin-top:16px}
+.btn-ghost{font:inherit;font-size:.86rem;font-weight:600;color:var(--accent);background:none;border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer}
+.empty{text-align:center;color:var(--muted);font-size:.9rem;padding:28px 12px 8px}
+.empty strong{display:block;color:var(--ink);font-size:.98rem;margin-bottom:4px}
+.preview-label{display:inline-block;font-size:.72rem;font-weight:600;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:1px 8px;margin-bottom:12px}
+@media (max-width:420px){
+  .product{grid-template-columns:72px minmax(0,1fr);gap:12px}
+  .thumb{width:72px;height:72px}
+  .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .search-input input{font-size:16px}
+  .tab{padding:10px 10px}
+}
+
+/* 판매 가능성 하위 탭 */
+.subtabs{display:flex;gap:4px;margin-top:22px;background:var(--soft);border-radius:10px;padding:4px}
+.subtab{flex:1;font:inherit;font-size:.88rem;font-weight:600;color:var(--muted);background:none;border:0;border-radius:7px;padding:8px 6px;cursor:pointer}
+.subtab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.subtab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.jd-inputs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:18px}
+.jd-inputs .price input{font-size:1.4rem}
+.verdict{margin-top:16px;border-radius:12px;padding:16px 18px;border:1px solid var(--line);background:var(--soft)}
+.verdict .v-tag{display:inline-block;font-size:.8rem;font-weight:700;border-radius:999px;padding:2px 10px;border:1.5px solid currentColor;color:var(--muted)}
+.verdict .v-title{margin:8px 0 0;font-size:1.15rem;font-weight:700}
+.verdict .v-desc{margin:4px 0 0;font-size:.88rem;color:var(--muted)}
+.verdict.good .v-tag,.verdict.good .v-title{color:var(--good)}
+.verdict.warn .v-tag,.verdict.warn .v-title{color:var(--warn)}
+.verdict.bad .v-tag,.verdict.bad .v-title{color:var(--fee)}
+.reasons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.reason{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.reason dt{font-size:.78rem;color:var(--muted)}
+.reason dd{margin:2px 0 0;font-size:1rem;font-weight:600}
+.reason .note{display:block;font-size:.78rem;font-weight:500;color:var(--muted);margin-top:2px}
+.reason dd.pos,.sec td.pos{color:var(--good)}
+.reason dd.neg,.sec td.neg{color:var(--fee)}
+.be{margin-top:12px;display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1px dashed var(--line);padding-top:12px;font-size:.92rem}
+.be strong{font-size:1.05rem;white-space:nowrap}
+.jd-inputs .select-wrap{justify-self:start}
+.be small{display:block;font-size:.78rem;color:var(--muted);font-weight:400}
+.crit{margin-top:16px;font-size:.86rem;color:var(--muted)}
+.crit summary{cursor:pointer;font-weight:600}
+.crit-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.crit-row label{display:flex;gap:6px;align-items:center}
+.crit-row input{width:4.5em;font:inherit;font-size:.9rem;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:4px 8px;text-align:right}
+.crit p{margin:8px 0 0}
+.trend-line{margin:10px 0 0;font-size:.88rem}
+.jd-cur{margin-top:22px}
+.jd-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin-top:12px;align-items:end}
+.jd-row .price input{font-size:1.3rem}
+.jd-krw{margin:6px 0 0;font-size:.8rem;color:var(--muted);min-height:1.2em}
+.jd-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.verdict.info .v-tag,.verdict.info .v-title{color:var(--accent)}
+.axes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:18px}
+.axis{border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.axis-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.axis-head h3{margin:0;font-size:.92rem}
+.grade{font-size:.76rem;font-weight:700;border-radius:999px;padding:2px 9px;border:1.5px solid currentColor;color:var(--muted);white-space:nowrap}
+.grade.g-good{color:var(--good)} .grade.g-mid{color:var(--warn)} .grade.g-bad{color:var(--fee)}
+.axis-main{margin:10px 0 0;font-size:1.3rem;font-weight:700}
+.axis-main.pos{color:var(--good)} .axis-main.neg{color:var(--fee)}
+.axis-sub{margin:2px 0 0;font-size:.82rem;color:var(--muted)}
+.axis dl{margin:10px 0 0;border-top:1px solid var(--line);padding-top:6px}
+.axis dl div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:.84rem}
+.axis dt{color:var(--muted)} .axis dd{margin:0;font-weight:500;text-align:right}
+.axis dd.pos{color:var(--good)} .axis dd.neg{color:var(--fee)}
+.axis-calc{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.axis-calc .jd-cur{margin-top:0}
+.axis-calc .jd-row{margin-top:0;gap:12px}
+.jd-head{margin-bottom:4px;gap:8px}
+.jd-head .level-select{font-size:.76rem;padding:2px 24px 2px 8px}
+@media (max-width:420px){.jd-head .level-select{font-size:16px}}
+.axis-calc .field-label{font-size:.8rem;margin-bottom:4px}
+.axis-calc .price input{font-size:1.15rem}
+.axis-calc .price span{font-size:.95rem}
+.axis-calc .jd-meta{margin-top:8px}
+.axis-calc .jd-krw{margin:0;font-size:.76rem}
+.p-group{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.p-glabel{margin:0;font-size:.78rem;font-weight:700;color:var(--muted)}
+.p-prices{margin:2px 0 0}
+.axis .p-prices{border-top:0;padding-top:0}
+.fold{margin-top:0;border-top:0;padding-top:0}
+.fold > summary{font-size:.86rem}
+.axis-market .fold .table-wrap{margin-top:4px}
+.p-prices dd .chg{display:block;font-size:.76rem;font-weight:500;margin-top:1px}
+.p-prices dd .chg.down{color:var(--accent)} .p-prices dd .chg.up{color:var(--fee)}
+.axes{margin-top:22px}
+.f-headline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.f-headline .axis-main{margin:0}
+.f-tot{margin-left:auto;font-size:.84rem;color:var(--muted)}
+.f-tot strong{color:var(--ink);font-weight:600;margin-left:2px}
+.info{position:relative;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--muted);background:none;color:var(--muted);font:700 .7rem/1 Georgia,serif;font-style:italic;cursor:help;padding:0;display:inline-grid;place-items:center}
+.info:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.info .tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;font:500 .76rem/1.4 inherit;font-family:inherit;font-style:normal;color:var(--surface);background:var(--ink);border-radius:6px;padding:5px 9px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s;z-index:5}
+.info:hover .tip,.info:focus .tip{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.info .tip{transition:none}}
+.p-now{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.p-now span{display:flex;justify-content:space-between;gap:10px;font-size:.86rem}
+.p-now strong{color:var(--ink);font-weight:600}
+.p-table{width:100%;min-width:0;border-collapse:collapse;font-size:.82rem;margin-top:4px}
+.p-table th{font-size:.74rem;padding:4px 2px}
+.p-table td{padding:6px 2px;color:var(--ink);white-space:nowrap}
+.p-table th,.p-table td{text-align:right}
+.p-table td.l,.p-table th.l{text-align:left;white-space:normal;word-break:keep-all}
+.p-table tr:last-child td{border-bottom:0}
+.p-table .chg{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
+.p-table .chg.down{color:var(--accent)} .p-table .chg.up{color:var(--fee)}
+.p-list{margin-top:10px}
+.p-list dd .net2{display:block;font-size:.76rem;font-weight:400;color:var(--muted);margin-top:1px}
+.p-list dt .chg{display:block;font-size:.74rem;font-weight:500;margin-top:1px}
+.p-list dt .chg.down{color:var(--accent)} .p-list dt .chg.up{color:var(--fee)}
+.p-result{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.p-res-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem;color:var(--muted);font-weight:600}
+.p-profit{margin:6px 0 0;font-size:1.2rem;font-weight:700;color:var(--muted)}
+.p-profit.pos{color:var(--good)} .p-profit.neg{color:var(--fee)}
+.p-profit.p-empty{font-size:.88rem;font-weight:500}
+.p-result dl{margin-top:8px}
+.axis-market{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}
+.axis-market .trend-line{margin:8px 0 0;font-size:.82rem;color:var(--muted)}
+.axis-market .sec{margin-top:14px}
+.axis-market .sec h3{font-size:.86rem;margin:0 0 4px}
+.axis-market table{font-size:.78rem}
+.axis-market th,.axis-market td{padding:6px 4px}
+.m-short{display:none}
+@media (max-width:640px){ .axis-market .m-full{display:none} .axis-market .m-short{display:inline} .axis-market td.l{overflow-wrap:anywhere;max-width:6em;font-size:.74rem} .axis-market th,.axis-market td{padding:6px 3px} }
+.calc-box{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.calc-box > summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:.88rem;font-weight:600;color:var(--accent);padding:6px 0}
+.calc-box > summary::-webkit-details-marker{display:none}
+.calc-box > summary::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:4px}
+.calc-box[open] > summary::after{transform:rotate(-135deg)}
+.calc-box > summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.calc-box .axis-calc{margin-top:6px;border-top:0;padding-top:0}
+.axis .warnline{margin:8px 0 0;font-size:.78rem;color:var(--muted)}
+@media (max-width:640px){ .axes{grid-template-columns:minmax(0,1fr)} .jd-row{grid-template-columns:minmax(0,1fr)} .jd-row .price input{font-size:1.2rem} }
+
+@media (max-width:520px){
+  .reasons{grid-template-columns:minmax(0,1fr)}
+  .jd-inputs{grid-template-columns:minmax(0,1fr)}
+  .crit-row input{font-size:16px}
+  .jd-inputs .price input{font-size:1.3rem}
+}
+
 @media (max-width:420px){
   .fx input,.level-select{font-size:16px}
   .fx{font-size:.8rem;gap:6px}
@@ -216,17 +457,151 @@ td.fee{color:var(--fee)}
 <main>
   <h1 class="sr">크림 판매 정산 계산기</h1>
 
+  <div class="tabs" role="tablist" aria-label="메뉴">
+    <button type="button" class="tab" role="tab" id="tab-calc" aria-controls="panel-calc" aria-selected="true">정산 계산기</button>
+    <button type="button" class="tab" role="tab" id="tab-list" aria-controls="panel-list" aria-selected="false" tabindex="-1">리셀 리스트</button>
+    <button type="button" class="tab" role="tab" id="tab-search" aria-controls="panel-search" aria-selected="false" tabindex="-1">상품 검색</button>
+  </div>
+
+  <div id="panel-list" role="tabpanel" aria-labelledby="tab-list" hidden></div>
+
+  <div id="panel-search" role="tabpanel" aria-labelledby="tab-search" hidden>
+    <section class="panel" aria-label="상품 검색">
+      <form class="search-bar" id="search-form" role="search">
+        <label class="search-input">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="sr">검색어</span>
+          <input type="search" id="search-q" placeholder="크림 링크·상품번호·모델번호" autocomplete="off" enterkeyhint="search">
+        </label>
+        <button type="submit" class="btn" id="search-btn">분석</button>
+      </form>
+      <p class="ext-state" id="ext-state"><span class="dot" aria-hidden="true"></span><span id="ext-text">크롬 확장 프로그램 확인 중…</span></p>
+      <p class="notfound" id="notfound" role="status" hidden></p>
+    </section>
+
+    <section class="panel result" id="result-empty" aria-label="검색 결과">
+      <div class="empty" style="padding-top:12px">
+        <strong>정리된 상품이 없어요</strong>
+        크림 상품 링크를 Claude에게 보내주시면 정리해 드려요.
+      </div>
+    </section>
+
+    <section class="panel result" id="result" aria-labelledby="res-title" hidden>
+      <div class="p-head">
+        <div class="p-info">
+          <h2 class="p-name" id="res-title"></h2>
+          <p class="p-en" id="r-en"></p>
+          <p class="p-model" id="r-model"></p>
+        </div>
+        <a class="btn-ghost p-btn" id="r-link" href="#" target="_blank" rel="noopener noreferrer">크림에서 보기</a>
+      </div>
+
+
+      <div id="sp-judge">
+        <div class="axes">
+          <section class="axis" aria-labelledby="ax1-title">
+            <div class="axis-head"><h3 id="ax1-title">① 거래 빈도</h3><span class="grade" id="f-grade">—</span></div>
+            <div class="f-headline">
+              <p class="axis-main" id="f-main">—</p>
+              <button type="button" class="info" aria-describedby="f-sub" aria-label="기준 설명">i<span class="tip" role="tooltip" id="f-sub">최근 30일 기준 평균</span></button>
+              <span class="f-tot">총 거래 <strong id="f-tot">—</strong></span>
+            </div>
+            <dl>
+              <div><dt>최근 7일</dt><dd id="f-7">—</dd></div>
+              <div><dt>최근 30일</dt><dd id="f-30">—</dd></div>
+              <div><dt>마지막 거래</dt><dd id="f-last">—</dd></div>
+            </dl>
+          </section>
+          <section class="axis" aria-labelledby="ax2-title">
+            <div class="axis-head"><h3 id="ax2-title">② 판매 여부</h3><span class="grade" id="p-avail">—</span></div>
+            <div class="f-headline">
+              <p class="axis-main" id="p-main">—</p>
+              <button type="button" class="info" aria-describedby="p-tip" aria-label="즉시 판매가 설명">i<span class="tip" role="tooltip" id="p-tip">즉시 판매가 · 지금 가장 높은 구매 입찰가</span></button>
+              <span class="f-tot" id="p-fee-wrap">정산 <strong id="p-net">—</strong></span>
+            </div>
+            <p class="axis-sub" id="p-sub" hidden></p>
+            <dl class="p-list">
+              <div><dt>최근 거래가<span class="chg" id="p-chg"></span></dt><dd><span id="p-last">—</span><span class="net2" id="p-lnet"></span></dd></div>
+              <div><dt>최근 7일 평균</dt><dd><span id="p-a7">—</span><span class="net2" id="p-a7n"></span></dd></div>
+              <div><dt>최근 30일 평균</dt><dd><span id="p-a30">—</span><span class="net2" id="p-a30n"></span></dd></div>
+            </dl>
+            <details class="calc-box" id="calc-box">
+              <summary>구매가 넣고 수익 계산하기</summary>
+            <div class="axis-calc">
+            <div class="jd-row">
+              <div>
+                <div class="field-head jd-head"><label class="field-label" for="jd-buy">구매가</label><span class="select-wrap"><select id="jd-cur" class="level-select" aria-label="구매 통화">
+                  <option value="KRW">₩ KRW · 원화</option>
+                  <option value="JPY">¥ JPY · 엔화</option>
+                  <option value="USD">$ USD · 달러</option>
+                  <option value="CNY">元 CNY · 위안</option>
+                  <option value="EUR">€ EUR · 유로</option>
+                  <option value="THB">฿ THB · 바트</option>
+                </select></span></div>
+                <div class="price"><input id="jd-buy" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span id="jd-unit">원</span></div>
+              </div>
+              <div>
+                <label class="field-label" for="jd-extra">추가 비용</label>
+                <div class="price"><input id="jd-extra" type="text" inputmode="numeric" autocomplete="off" placeholder="0"><span>원</span></div>
+              </div>
+            </div>
+            <div class="jd-meta">
+              <p class="jd-krw" id="jd-krw">추가 비용: 배송비·배대지·관부가세 등 (선택)</p>
+              <span class="select-wrap"><select id="jd-level" class="level-select" aria-label="판매자 등급"></select></span>
+            </div>
+            </div>
+            <div class="p-result">
+              <div class="p-res-head"><span>즉시 판매 시 수익</span><span class="grade" id="p-grade" hidden>—</span></div>
+              <p class="p-profit" id="p-profit">구매가를 넣으면 계산해요</p>
+              <dl>
+                <div><dt>총 원가 (구매가+추가 비용)</dt><dd id="p-cost">—</dd></div>
+                <div><dt>손익분기 판매가</dt><dd id="p-be">—</dd></div>
+              </dl>
+            </div>
+            </details>
+            <p class="warnline">즉시 판매가는 구매 입찰 1건의 가격이라 그 가격에 팔 수 있는 수량이 적을 수 있어요.</p>
+          </section>
+        </div>
+
+
+
+        <div class="sec trades">
+          <div class="trades-head">
+            <h3 id="r-trades-title">체결 거래 내역</h3>
+            <span class="select-wrap" id="r-opt-wrap" hidden><select class="level-select" id="r-opt" aria-label="옵션"></select></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>거래일</th><th class="topt">옵션</th><th>거래가</th></tr></thead>
+              <tbody id="r-trades"></tbody>
+            </table>
+          </div>
+          <button type="button" class="more" id="m-trades" hidden></button>
+        </div>
+      </div>
+
+      <div class="fetched-row"><p class="fetched" id="r-fetched"></p><button type="button" class="btn-sm" id="r-reanalyze" hidden>다시 분석</button></div>
+    </section>
+
+  </div>
+
+  <div id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
+
   <div class="grid">
     <section class="panel" aria-labelledby="in-title">
       <h2 id="in-title">판매 정보</h2>
 
-      <fieldset class="field">
-        <legend class="field-label">구매가</legend>
-        <div class="levels cur">
-          <label><input class="sr" type="radio" name="cur" value="KRW" checked aria-label="원화"><span class="lv">₩ KRW</span></label>
-          <label><input class="sr" type="radio" name="cur" value="JPY" aria-label="엔화"><span class="lv">¥ JPY</span></label>
-          <label><input class="sr" type="radio" name="cur" value="USD" aria-label="달러"><span class="lv">$ USD</span></label>
-          <label><input class="sr" type="radio" name="cur" value="THB" aria-label="바트"><span class="lv">฿ THB</span></label>
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="buy">구매가</label>
+          <span class="select-wrap"><select id="cur" class="level-select" aria-label="구매 통화">
+            <option value="KRW">₩ KRW · 원화</option>
+            <option value="JPY">¥ JPY · 엔화</option>
+            <option value="USD">$ USD · 달러</option>
+            <option value="CNY">元 CNY · 위안</option>
+            <option value="EUR">€ EUR · 유로</option>
+            <option value="THB">฿ THB · 바트</option>
+          </select></span>
         </div>
         <div class="buy-row" id="buy-row">
         <div class="price buy">
@@ -248,7 +623,7 @@ td.fee{color:var(--fee)}
           <span class="fx-note" id="fx-note"></span>
         </div>
         <p class="hint" id="buy-hint">구매가를 넣으면 예상 수익을 계산해요.</p>
-      </fieldset>
+      </div>
 
       <div class="field">
         <div class="field-head">
@@ -313,9 +688,10 @@ td.fee{color:var(--fee)}
     <li>수수료 합계(부가세 포함)는 거래 한 건당 최대 30만원까지만 부과돼요.</li>
     <li>등급은 전월 1일부터 말일까지의 정산 금액으로 정해지고, 당월 2일부터 다음 달 1일까지 적용돼요.</li>
     <li>환율은 페이지를 열 때마다 무료 환율 서비스에서 최신 시장 환율을 받아와요. 환율 칸 옆에 언제 기준인지 표시돼요. 네이버 환율(하나은행 매매기준율)과는 몇 원 차이가 날 수 있어요.</li>
-    <li>최신 환율을 불러오지 못하면 2026년 10월 13일 기준값으로 계산해요. 환율 칸을 직접 고치면 그 값으로 계산되고, 새로고침하면 다시 최신 환율로 돌아가요.</li>
+    <li>최신 환율을 불러오지 못하면 2026년 12월 7일 기준값으로 계산해요. 환율 칸을 직접 고치면 그 값으로 계산되고, 새로고침하면 다시 최신 환율로 돌아가요.</li>
     <li>검수센터 발송 택배비, 창고 이용료, 페널티는 포함하지 않았어요. 원 단위 반올림 추정치라 실제 정산과 몇 원 차이가 날 수 있어요.</li>
   </ul>
+  </div>
 </main>
 
 <script>
@@ -328,13 +704,15 @@ td.fee{color:var(--fee)}
     {lv:5, cond:'6,000만원 이상',                     gen:5.50, prem:2.6}
   ];
   var BASE = 2500, CAP = 300000;
-  var FX_DATE = '2026-10-13';
+  var FX_DATE = '2026-12-07';
   var FX = {
-    JPY: { rate:844.78, per:100, unit:'엔',  dec:0 },
-    USD: { rate:1338.00, per:1,  unit:'달러', dec:2 },
-    THB: { rate:39.69,  per:1,   unit:'바트', dec:2 }
+    JPY: { rate:822.87, per:100, unit:'엔',  dec:0 },
+    USD: { rate:1322.70, per:1,  unit:'달러', dec:2 },
+    THB: { rate:39.69,  per:1,   unit:'바트', dec:2 },
+    CNY: { rate:198.36, per:1,   unit:'위안', dec:2 },
+    EUR: { rate:1429.93, per:1,  unit:'유로', dec:2 }
   };
-  var UNIT = { KRW:'원', JPY:'엔', USD:'달러', THB:'바트' };
+  var UNIT = { KRW:'원', JPY:'엔', USD:'달러', THB:'바트', CNY:'위안', EUR:'유로' };
 
   var $ = function(id){ return document.getElementById(id); };
   var priceEl = $('price'), buyEl = $('buy'), fxEl = $('fx-rate');
@@ -359,12 +737,14 @@ td.fee{color:var(--fee)}
     return fetch(url, ctl ? { signal:ctl.signal, cache:'no-store' } : { cache:'no-store' })
       .then(function(r){ clearTimeout(t); if (!r.ok) throw new Error('http'); return r.json(); });
   }
-  function applyRates(krwPerUsd, jpyPerUsd, thbPerUsd, label){
-    var ok = [krwPerUsd, jpyPerUsd, thbPerUsd].every(function(v){ return typeof v === 'number' && isFinite(v) && v > 0; });
+  function applyRates(krwPerUsd, jpyPerUsd, thbPerUsd, cnyPerUsd, eurPerUsd, label){
+    var ok = [krwPerUsd, jpyPerUsd, thbPerUsd, cnyPerUsd, eurPerUsd].every(function(v){ return typeof v === 'number' && isFinite(v) && v > 0; });
     if (!ok || krwPerUsd < 500 || krwPerUsd > 5000) throw new Error('bad');
     FX.USD.rate = Math.round(krwPerUsd * 100) / 100;
     FX.JPY.rate = Math.round(krwPerUsd / jpyPerUsd * 100 * 100) / 100;
     FX.THB.rate = Math.round(krwPerUsd / thbPerUsd * 100) / 100;
+    FX.CNY.rate = Math.round(krwPerUsd / cnyPerUsd * 100) / 100;
+    FX.EUR.rate = Math.round(krwPerUsd / eurPerUsd * 100) / 100;
     fxLabel = label;
   }
   function loadLiveRates(){
@@ -373,20 +753,20 @@ td.fee{color:var(--fee)}
         return getJSON('https://open.er-api.com/v6/latest/USD').then(function(j){
           if (!j || j.result !== 'success' || !j.rates) throw new Error('bad');
           var d = new Date(j.time_last_update_unix * 1000);
-          applyRates(j.rates.KRW, j.rates.JPY, j.rates.THB,
+          applyRates(j.rates.KRW, j.rates.JPY, j.rates.THB, j.rates.CNY, j.rates.EUR,
             d.getFullYear() + '.' + pad(d.getMonth()+1) + '.' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' 기준');
         });
       },
       function(){
         return getJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json').then(function(j){
           if (!j || !j.usd) throw new Error('bad');
-          applyRates(j.usd.krw, j.usd.jpy, j.usd.thb, String(j.date || '').replace(/-/g,'.') + ' 기준');
+          applyRates(j.usd.krw, j.usd.jpy, j.usd.thb, j.usd.cny, j.usd.eur, String(j.date || '').replace(/-/g,'.') + ' 기준');
         });
       },
       function(){
         return getJSON('https://latest.currency-api.pages.dev/v1/currencies/usd.json').then(function(j){
           if (!j || !j.usd) throw new Error('bad');
-          applyRates(j.usd.krw, j.usd.jpy, j.usd.thb, String(j.date || '').replace(/-/g,'.') + ' 기준');
+          applyRates(j.usd.krw, j.usd.jpy, j.usd.thb, j.usd.cny, j.usd.eur, String(j.date || '').replace(/-/g,'.') + ' 기준');
         });
       }
     ];
@@ -395,7 +775,7 @@ td.fee{color:var(--fee)}
       if (i >= sources.length) { fxLabel = FX_DATE.replace(/-/g,'.') + ' 기준값'; render(); return; }
       var src = sources[i++];
       try {
-        src().then(function(){ render(); }, next);
+        src().then(function(){ render(); if (window.kreamJudge) window.kreamJudge(); }, next);
       } catch(e) { next(); }
     })();
   }
@@ -407,6 +787,7 @@ td.fee{color:var(--fee)}
   function signed(n){ return n === 0 ? won(0) : (n < 0 ? '−' : '+') + won(Math.abs(n)); }
   function fmtRate(r){ return r.toLocaleString('ko-KR', {minimumFractionDigits:2, maximumFractionDigits:2}); }
   function rateNow(cur){ var v = state.fx[cur]; return (typeof v === 'number' && v >= 0) ? v : FX[cur].rate; }
+  window.kreamFx = { perUnit: function(cur){ return cur === 'KRW' ? 1 : rateNow(cur) / FX[cur].per; }, per: function(cur){ return cur === 'KRW' ? 1 : FX[cur].per; }, rate: function(cur){ return cur === 'KRW' ? 1 : rateNow(cur); }, unit: function(cur){ return UNIT[cur]; }, label: function(){ return fxLabel; } };
   function buyKRW(){
     var a = parseAmt(buyEl.value);
     if (state.cur === 'KRW') return Math.round(a);
@@ -513,7 +894,7 @@ td.fee{color:var(--fee)}
 
   function syncControls(){
     levelSel.value = String(state.level);
-    document.querySelectorAll('input[name="cur"]').forEach(function(i){ i.checked = i.value === state.cur; });
+    $('cur').value = state.cur;
   }
 
   function formatAmt(el, dec){
@@ -548,16 +929,351 @@ td.fee{color:var(--fee)}
     fxEl.value = fmtRate(FX[state.cur].rate);
     save(); render(); fxEl.focus();
   });
-  document.querySelectorAll('input[name="cur"]').forEach(function(i){
-    i.addEventListener('change', function(){
-      state.cur = i.value; syncControls(); formatAmt(buyEl, buyDec()); save(); render();
-    });
+  $('cur').addEventListener('change', function(){
+    state.cur = this.value; syncControls(); formatAmt(buyEl, buyDec()); save(); render();
   });
   levelSel.addEventListener('change', function(){ state.level = +levelSel.value; save(); render(); });
 
   syncControls();
   render();
   if (window.fetch) loadLiveRates(); else { fxLabel = FX_DATE.replace(/-/g,'.') + ' 기준값'; render(); }
+})();
+</script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var tabs = [$('tab-calc'), $('tab-list'), $('tab-search')];
+  function select(t, focus){
+    tabs.forEach(function(x){
+      var on = x === t;
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+      x.tabIndex = on ? 0 : -1;
+      $(x.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) t.focus();
+    try { localStorage.setItem('kream-tab', t.id); } catch(e) {}
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ select(t); });
+    t.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        select(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+      }
+    });
+  });
+  try { var savedTab = localStorage.getItem('kream-tab'); if (savedTab && $(savedTab)) select($(savedTab)); } catch(e) {}
+
+  // 정리된 상품 (Claude가 크림 화면에서 정리한 데이터)
+  var PRODUCTS = [{"v": 1, "id": "45128", "ko": "샤넬 클래식 카드 홀더 그레인드 카프스킨 & 골드 메탈 블랙", "en": "Chanel Classic Card Holder Grained Calfskin & Gold Black", "b": "Chanel", "img": "https://kream-phinf.pstatic.net/MjAyNTA4MjdfMjgy/MDAxNzU2MjczMTAzNjEz.z_KonG924g3vOS84Z4JCaVnMiFoTaco6fNUdFGBq0wIg.xQtWQpIfLk_Z9wtnXKfVPErc4-txy2ZjiTQXzkWekDsg.PNG/a_7bc4a71ff40147a7b400c21c14e53f2a.png", "m": "AP0214-Y01864-C3906", "c": "BLACK/GOLD", "cat": "카드 지갑 · 지갑", "size": "높이 7.5 · 가로 11 · 세로 2.5cm", "mat": "Grained Calfskin", "pr": "1,080,000원", "sp": "1,055,000원", "tot": "9,099", "ch": "▼ 1,000원(-0.1%)", "like": "1.6만", "rev": "825", "rate": "4.8", "tr": [{"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,099,000원", "w": "2시간 전", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,100,000원", "w": "5시간 전", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,099,000원", "w": "13시간 전", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,105,000원", "w": "19시간 전", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,060,000원", "w": "22시간 전", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,112,000원", "w": "26/10/19", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,060,000원", "w": "26/10/18", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,112,000원", "w": "26/10/18", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,095,000원", "w": "26/10/17", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,118,000원", "w": "26/10/17", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,095,000원", "w": "26/10/17", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,119,000원", "w": "26/10/16", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,119,000원", "w": "26/10/16", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,118,000원", "w": "26/10/16", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,110,000원", "w": "26/10/16", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,119,000원", "w": "26/10/15", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,120,000원", "w": "26/10/15", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,120,000원", "w": "26/10/15", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,120,000원", "w": "26/10/14", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,120,000원", "w": "26/10/14", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,100,000원", "w": "26/10/14", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,120,000원", "w": "26/10/14", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,120,000원", "w": "26/10/13", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,115,000원", "w": "26/10/13", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,066,000원", "w": "26/10/13", "f": 0}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,120,000원", "w": "26/10/12", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,120,000원", "w": "26/10/12", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,120,000원", "w": "26/10/12", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,115,000원", "w": "26/10/12", "f": 0}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,120,000원", "w": "26/10/12", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,122,000원", "w": "26/10/12", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,100,000원", "w": "26/10/12", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,120,000원", "w": "26/10/11", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,123,000원", "w": "26/10/11", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,122,000원", "w": "26/10/10", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,120,000원", "w": "26/10/10", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,119,000원", "w": "26/10/10", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,121,000원", "w": "26/10/10", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,130,000원", "w": "26/10/09", "f": 0}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,138,000원", "w": "26/10/09", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,139,000원", "w": "26/10/08", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,139,000원", "w": "26/10/08", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,138,000원", "w": "26/10/08", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,140,000원", "w": "26/10/08", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,139,000원", "w": "26/10/08", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,149,000원", "w": "26/10/07", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,150,000원", "w": "26/10/07", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,149,000원", "w": "26/10/06", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,130,000원", "w": "26/10/06", "f": 0}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,149,000원", "w": "26/10/06", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,148,000원", "w": "26/10/06", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,069,000원", "w": "26/10/06", "f": 0}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,149,000원", "w": "26/10/05", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,120,000원", "w": "26/10/04", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,130,000원", "w": "26/10/04", "f": 0}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,149,000원", "w": "26/10/04", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,130,000원", "w": "26/10/04", "f": 0}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,154,000원", "w": "26/10/03", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,153,000원", "w": "26/10/03", "f": 1}, {"o": "본품+박스+더스트백+까멜리아(리본)", "p": "1,153,000원", "w": "26/10/03", "f": 1}], "stats": {"from": "2026.07.06", "n": 350, "rows": [["최근 7일", 22, 1106400, 1060000, 1120000], ["최근 30일", 106, 1125300, 1060000, 1159000], ["불러온 전체 (7/6~)", 350, 1135000, 1020000, 1295000]]}, "opts": [["본품+박스+더스트백+까멜리아(리본)", 337, 1134300, 1020000, 1189000], ["본품+박스+더스트백", 11, 1166600, 1090000, 1295000], ["본품+박스", 2, 1075000, 1050000, 1100000]], "at": "2026-10-20T15:52:00+09:00"}];
+
+  function norm(x){ return String(x || '').toLowerCase().replace(/[\s\-_]/g, ''); }
+  // 분석해 둔 상품 (이 기기에 저장)
+  var CACHE_KEY = 'kream-analyzed';
+  var cache = [];
+  try { var cc = JSON.parse(localStorage.getItem(CACHE_KEY) || '[]'); if (Array.isArray(cc)) cache = cc.filter(function(p){ return p && p.id && p.v === 2; }).slice(0, 20); } catch(e) {}
+  function saveCache(p){
+    cache = [p].concat(cache.filter(function(x){ return x.id !== p.id; })).slice(0, 20);
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch(e) {}
+  }
+  function allProducts(){ return cache.concat(PRODUCTS.filter(function(p){ return !cache.some(function(c){ return c.id === p.id; }); })); }
+
+  function norm(x){ return String(x || '').toLowerCase().replace(/[\s\-_]/g, ''); }
+  function findProduct(q){
+    var id = (q.match(/products\/(\d+)/) || [])[1] || (/^\d+$/.test(q) ? q : '');
+    var nq = norm(q);
+    return allProducts().filter(function(p){
+      if (id) return p.id === id;
+      return norm(p.m) === nq || norm(p.m).indexOf(nq) === 0 || norm(p.ko).indexOf(nq) >= 0 || norm(p.en).indexOf(nq) >= 0;
+    })[0] || null;
+  }
+  function kreamUrl(q){
+    var m = q.match(/^https?:\/\/(?:www\.)?kream\.co\.kr\/products\/(\d+)/i);
+    if (m) return 'https://kream.co.kr/products/' + m[1];
+    if (/^\d+$/.test(q)) return 'https://kream.co.kr/products/' + q;
+    return 'https://kream.co.kr/search?keyword=' + encodeURIComponent(q);
+  }
+  function say(text, kind, linkQ){
+    var nf = $('notfound');
+    nf.hidden = !text; nf.className = 'notfound' + (kind ? ' ' + kind : ''); nf.textContent = text || '';
+    if (linkQ) { var a = document.createElement('a'); a.href = kreamUrl(linkQ); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '크림에서 열기'; nf.appendChild(document.createTextNode(' ')); nf.appendChild(a); }
+  }
+
+  // 크롬 확장 프로그램 연결
+  var ext = { on: false, version: '' }, pending = null;
+  var ORIGIN = /^https?:\/\//.test(location.origin || '') ? location.origin : '*';
+  function setExt(on, v){
+    ext.on = on; ext.version = v || '';
+    $('ext-state').className = 'ext-state' + (on ? ' on' : '');
+    $('ext-text').textContent = on ? '크롬 확장 프로그램 연결됨' : '크롬 확장 프로그램이 없어요. 정리된 상품만 검색돼요.';
+    $('r-reanalyze').hidden = !(on && current && current.id);
+  }
+  window.addEventListener('message', function(e){
+    if (e.source !== window) return;
+    var m = e.data;
+    if (!m || m.source !== 'kream-ext') return;
+    if (m.type === 'pong') { setExt(true, m.version); return; }
+    if (!pending || m.reqId !== pending.id) return;
+    if (m.type === 'progress') say(String(m.text || ''), 'info');
+    if (m.type === 'result') {
+      var job = pending; pending = null; clearTimeout(job.timer); $('search-btn').disabled = false; $('r-reanalyze').disabled = false;
+      if (!m.ok) { say(String(m.error || '분석하지 못했어요.'), '', job.q); return; }
+      var prod = buildProduct(m.data);
+      if (!prod) { say('받은 정보가 올바르지 않아요.', '', job.q); return; }
+      saveCache(prod); show(prod);
+      say('분석 완료 · 체결 ' + prod.stats.n + '건 기준', 'ok');
+    }
+  });
+  try { window.postMessage({ source: 'kream-calc', type: 'ping' }, ORIGIN); } catch(e) {}
+  setTimeout(function(){ if (!ext.on) setExt(false); }, 1500);
+
+  function analyze(q){
+    if (pending) return;
+    var id = 'r' + Date.now();
+    pending = { id: id, q: q, timer: setTimeout(function(){
+      if (pending && pending.id === id) { pending = null; $('search-btn').disabled = false; $('r-reanalyze').disabled = false; say('응답이 없어요. 크롬 확장 프로그램이 켜져 있는지 확인하세요.', '', q); }
+    }, 90000) };
+    $('search-btn').disabled = true; $('r-reanalyze').disabled = true;
+    say('분석을 시작했어요…', 'info');
+    window.postMessage({ source: 'kream-calc', type: 'analyze', reqId: id, query: q }, ORIGIN);
+  }
+
+  // 확장 프로그램이 보낸 원자료로 상품 정보 만들기
+  function parseWhen(w, base){
+    var m;
+    if ((m = w.match(/(\d+)\s*분 전/))) return base - m[1] * 6e4;
+    if ((m = w.match(/(\d+)\s*시간 전/))) return base - m[1] * 36e5;
+    if ((m = w.match(/(\d+)\s*일 전/))) return base - m[1] * 864e5;
+    if (/어제/.test(w)) return base - 864e5;
+    if (/방금/.test(w)) return base;
+    if ((m = w.match(/^(\d{2})\/(\d{2})\/(\d{2})$/))) return new Date(2000 + +m[1], m[2] - 1, +m[3], 12).getTime();
+    if ((m = w.match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/))) return new Date(+m[1], m[2] - 1, +m[3], 12).getTime();
+    return null;
+  }
+  function buildProduct(d){
+    if (!d || typeof d !== 'object' || !/^\d+$/.test(String(d.id || ''))) return null;
+    var base = typeof d.at === 'number' ? d.at : Date.now();
+    var rows = (Array.isArray(d.rows) ? d.rows : []).slice(0, 600).map(function(r){
+      var p = parseInt(String(r && r.p || '').replace(/[^0-9]/g, ''), 10);
+      return { o: str(r && r.o, 80), p: p, w: str(r && r.w, 30), t: parseWhen(str(r && r.w, 30), base) };
+    }).filter(function(r){ return r.p > 0; });
+    function agg(list){
+      if (!list.length) return null;
+      var sum = 0, mn = Infinity, mx = 0;
+      list.forEach(function(r){ sum += r.p; if (r.p < mn) mn = r.p; if (r.p > mx) mx = r.p; });
+      return [list.length, Math.round(sum / list.length / 100) * 100, mn, mx];
+    }
+    var dated = rows.filter(function(r){ return r.t; });
+    var within = function(days){ return dated.filter(function(r){ return (base - r.t) / 864e5 <= days; }); };
+    var oldest = dated.length ? new Date(Math.min.apply(null, dated.map(function(r){ return r.t; }))) : null;
+    var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+    var statRows = [], a7 = agg(within(7)), a30 = agg(within(30)), aAll = agg(rows);
+    statRows.push(['최근 7일'].concat(a7 || [0, 0, 0, 0]));
+    statRows.push(['최근 30일'].concat(a30 || [0, 0, 0, 0]));
+    if (aAll) statRows.push(['불러온 전체' + (oldest ? ' (' + (oldest.getMonth() + 1) + '/' + oldest.getDate() + '~)' : '')].concat(aAll));
+    var byOpt = {};
+    rows.forEach(function(r){ (byOpt[r.o || '옵션 없음'] = byOpt[r.o || '옵션 없음'] || []).push(r); });
+    var opts = Object.keys(byOpt).map(function(k){ return [k].concat(agg(byOpt[k])); }).sort(function(x, y){ return y[1] - x[1]; });
+    return {
+      v: 2, id: String(d.id), ko: str(d.ko), en: str(d.en), m: str(d.m, 60),
+      pr: str(d.pr, 30), sp: str(d.sp, 30), tot: str(d.tot, 20), ch: str(d.ch, 40),
+      tr: rows.slice(0, 400).map(function(r){ return { o: r.o, p: r.p.toLocaleString('ko-KR') + '원', w: r.w }; }),
+      stats: { from: oldest ? oldest.getFullYear() + '.' + pad(oldest.getMonth() + 1) + '.' + pad(oldest.getDate()) : '', n: rows.length, rows: statRows },
+      opts: opts, at: base
+    };
+  }
+
+  $('search-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var q = $('search-q').value.trim();
+    if (!q) { $('search-q').focus(); return; }
+    if (/^https?:\/\//i.test(q) && !/^https?:\/\/(www\.)?kream\.co\.kr\/products\/\d+/i.test(q)) { say('크림 상품 링크(kream.co.kr/products/…)를 넣어주세요.'); return; }
+    if (ext.on) { analyze(q); return; }
+    var p = findProduct(q);
+    if (p) { say(''); show(p); return; }
+    say('크롬 확장 프로그램이 연결되지 않아 분석할 수 없어요. PC 크롬에 확장 프로그램을 설치하거나', '', q);
+  });
+  $('r-reanalyze').addEventListener('click', function(){ if (current && current.id && ext.on) analyze('https://kream.co.kr/products/' + current.id); });
+
+  // 정보 표시
+  var current = null, tradeLimit = 10;
+  function str(v, max){ return typeof v === 'string' ? v.slice(0, max || 200) : ''; }
+  function won(n){ return Math.round(n).toLocaleString('ko-KR') + '원'; }
+  function readHash(){
+    var m = location.hash.match(/^#kream=(.+)$/);
+    if (!m) return null;
+    try {
+      var d = JSON.parse(decodeURIComponent(m[1]));
+      if (!d || d.v !== 1) return null;
+      return {
+        id: /^\d+$/.test(d.id) ? d.id : '',
+        ko: str(d.ko), en: str(d.en), b: str(d.b, 60), m: str(d.m, 60), c: str(d.c, 60),
+        img: /^https:\/\//.test(d.img || '') ? str(d.img, 600) : '',
+        pr: str(d.pr, 30), tot: str(d.tot, 20), ch: str(d.ch, 40),
+        tr: Array.isArray(d.tr) ? d.tr.slice(0, 50).map(function(t){ return { o: str(t && t.o, 80), p: str(t && t.p, 30), w: str(t && t.w, 30) }; }) : [],
+        at: typeof d.at === 'number' ? d.at : 0
+      };
+    } catch(e) { return null; }
+  }
+  function fill(id, rows, cls){
+    var body = $(id); body.textContent = '';
+    rows.forEach(function(r){
+      var tr = document.createElement('tr');
+      r.forEach(function(c, i){
+        var td = document.createElement('td');
+        if (c && typeof c === 'object') { var f = document.createElement('span'); f.className = 'm-full'; f.textContent = c.f; var sh = document.createElement('span'); sh.className = 'm-short'; sh.textContent = c.s; td.appendChild(f); td.appendChild(sh); }
+        else td.textContent = c;
+        if (cls && cls[i]) td.className = cls[i]; tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+  function money(n){ var man = n / 10000; return { f: won(n), s: (man >= 100 ? man.toFixed(1) : man.toFixed(2)).replace(/\.?0+$/, '') + '만' }; }
+  function renderTrades(){
+    var sel = $('r-opt').value;
+    var list = current.tr.filter(function(t){ return !sel || t.o === sel; });
+    var shown = list.slice(0, tradeLimit);
+    if (!list.length) fill('r-trades', [['가져온 체결 거래가 없어요.', '', '']]);
+    else fill('r-trades', shown.map(function(t){ return [t.w, t.o || '—', t.p]; }), ['', 'topt', 'tprice']);
+    $('r-trades-title').textContent = '최근 체결 거래 ' + list.length + '건';
+    var mb = $('m-trades');
+    mb.hidden = list.length <= tradeLimit;
+    mb.textContent = '더보기 (' + (list.length - shown.length) + '건)';
+  }
+  function show(d){
+    current = d; tradeLimit = 10;
+    $('result').hidden = false; $('result-empty').hidden = true;
+    $('res-title').textContent = d.ko || d.en || '상품명 없음';
+    $('r-en').textContent = d.en && d.en !== d.ko ? d.en : '';
+    $('r-model').textContent = d.m || '';
+    var link = $('r-link'); link.hidden = !d.id; if (d.id) link.href = 'https://kream.co.kr/products/' + d.id;
+    $('f-tot').textContent = d.tot ? d.tot + '건' : '—';
+    var chg = $('p-chg'); chg.textContent = d.ch || ''; chg.className = 'chg' + (/^▼/.test(d.ch || '') ? ' down' : /^▲/.test(d.ch || '') ? ' up' : '');
+
+    var st = d.stats;
+
+    var opts = []; d.tr.forEach(function(t){ if (t.o && opts.indexOf(t.o) < 0) opts.push(t.o); });
+    var sel = $('r-opt'); sel.textContent = '';
+    var all = document.createElement('option'); all.value = ''; all.textContent = '모든 옵션'; sel.appendChild(all);
+    opts.forEach(function(o){ var op = document.createElement('option'); op.value = o; op.textContent = o; sel.appendChild(op); });
+    $('r-opt-wrap').hidden = opts.length < 2;
+    renderTrades();
+
+    var at = d.at ? new Date(d.at) : null, pad = function(n){ return (n < 10 ? '0' : '') + n; };
+    var note = at && !isNaN(at) ? at.getFullYear() + '.' + pad(at.getMonth() + 1) + '.' + pad(at.getDate()) + ' ' + pad(at.getHours()) + ':' + pad(at.getMinutes()) + ' 크림 화면 기준' : '';
+    if (st) note += ' · 시세 통계는 최근 체결 ' + st.n + '건(' + st.from + '~) 기준';
+    $('r-fetched').textContent = note;
+    if (typeof judge === 'function') judge();
+    $('r-reanalyze').hidden = !(ext.on && d.id);
+  }
+  $('m-trades').addEventListener('click', function(){ tradeLimit += 20; renderTrades(); });
+  $('r-opt').addEventListener('change', renderTrades);
+  // ---- 판매 판단 ----
+  var LV = [6.00, 5.85, 5.70, 5.60, 5.50], BASE_FEE = 2500, FEE_CAP = 300000;
+  function num(t){ var n = parseInt(String(t || '').replace(/[^0-9]/g, ''), 10); return isNaN(n) ? 0 : n; }
+  function fee(price, rate){ if (!price) return 0; var gf = Math.round(price * rate / 100); return Math.min(gf + BASE_FEE + Math.round((gf + BASE_FEE) * 0.1), FEE_CAP); }
+  function net(price, rate){ return price - fee(price, rate); }
+  function breakEven(buy, rate){
+    if (!buy) return 0;
+    var p = Math.ceil((buy + BASE_FEE * 1.1) / (1 - rate * 1.1 / 100));
+    if (fee(p, rate) >= FEE_CAP) p = buy + FEE_CAP;
+    while (p > 0 && net(p - 1, rate) >= buy) p--;
+    while (net(p, rate) < buy) p++;
+    return p;
+  }
+  function signedWon(n){ return n === 0 ? won(0) : (n < 0 ? '−' : '+') + won(Math.abs(n)); }
+  function pctText(x){ return (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1) + '%'; }
+  var lvSel = $('jd-level');
+  LV.forEach(function(r, i){ var o = document.createElement('option'); o.value = i + 1; o.textContent = 'Lv.' + (i + 1) + ' · ' + r.toFixed(2) + '%'; lvSel.appendChild(o); });
+  try { var sv = JSON.parse(localStorage.getItem('kream-calc-v2') || 'null'); if (sv && sv.level >= 1 && sv.level <= 5) lvSel.value = String(sv.level); } catch(e) {}
+  var CRIT_KEY = 'kream-crit-v2';
+  var CRIT = { hi: 1, mid: 2, roi: 10 };
+  try { var cr = JSON.parse(localStorage.getItem(CRIT_KEY) || 'null'); if (cr) ['hi', 'mid', 'roi'].forEach(function(k){ var v = parseFloat(cr[k]); if (!isNaN(v)) CRIT[k] = v; }); } catch(e) {}
+  var jdCur = 'KRW';
+  function fx(){ return window.kreamFx || { perUnit: function(){ return 1; }, rate: function(){ return 1; }, per: function(){ return 1; }, unit: function(){ return '원'; }, label: function(){ return ''; } }; }
+  function amt(t){ var v = parseFloat(String(t || '').replace(/,/g, '').replace(/[^0-9.]/g, '')); return isNaN(v) ? 0 : v; }
+  function fmtAmt(el, dec){
+    var v = String(el.value).replace(/[^0-9.]/g, '');
+    if (!dec) v = v.replace(/\./g, '');
+    var parts = v.split('.'), i = parts[0].replace(/^0+(?=\d)/, '').slice(0, 12);
+    var dpart = parts.length > 1 ? '.' + parts.slice(1).join('').slice(0, dec) : '';
+    el.value = (i ? parseInt(i, 10).toLocaleString('ko-KR') : (dpart ? '0' : '')) + dpart;
+  }
+  function parseFrom(s){ var m = String(s || '').match(/(\d{4})\.(\d{2})\.(\d{2})/); return m ? new Date(+m[1], m[2] - 1, +m[3]).getTime() : null; }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function judge(){
+    if (!current) return;
+    var d = current, rate = LV[+lvSel.value - 1];
+    var hiTh = CRIT.hi, midTh = CRIT.mid, roiTh = CRIT.roi;
+    var F = fx(), buyRaw = amt($('jd-buy').value), buy = Math.round(buyRaw * F.perUnit(jdCur));
+    var extra = num($('jd-extra').value), cost = buy ? buy + extra : 0;
+    var last = d.tr[0] ? num(d.tr[0].p) : 0, inst = num(d.pr), sellNow = num(d.sp);
+
+    // 구매가 환산 표시
+    $('jd-unit').textContent = F.unit(jdCur) || '원';
+    $('jd-krw').textContent = jdCur !== 'KRW'
+      ? (buyRaw ? '원화 환산 ' + won(buy) + ' · ' : '') + (F.per(jdCur) === 100 ? '100' : '1') + F.unit(jdCur) + ' = ' + F.rate(jdCur).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + '원 (' + (F.label() || '기준 환율') + ')'
+      : '추가 비용: 배송비·배대지·관부가세 등 (선택)';
+
+    // ① 거래 빈도
+    var st = d.stats && d.stats.rows || [], r7 = st[0], r30 = st[1];
+    var base = typeof d.at === 'number' ? d.at : (Date.parse(d.at) || Date.now());
+    var from = parseFrom(d.stats && d.stats.from);
+    var cover = from ? Math.max(1, Math.min(30, (base - from) / 864e5)) : 30;
+    var perDay = r30 ? r30[1] / cover : null;
+    var perDay7 = r7 ? r7[1] / Math.min(7, cover) : null;
+    var fGrade = perDay == null ? null : perDay >= hiTh ? 'hi' : perDay * 7 >= midTh ? 'mid' : 'lo';
+    var gEl = $('f-grade');
+    gEl.textContent = { hi: '활발', mid: '보통', lo: '느림' }[fGrade] || '—';
+    gEl.className = 'grade' + (fGrade === 'hi' ? ' g-good' : fGrade === 'mid' ? ' g-mid' : fGrade === 'lo' ? ' g-bad' : '');
+    $('f-main').textContent = perDay == null ? '—' : perDay >= 1 ? '하루 ' + perDay.toFixed(1) + '건' : '주 ' + (perDay * 7).toFixed(1) + '건';
+    $('f-sub').textContent = cover < 30 ? '불러온 ' + Math.round(cover) + '일 기준 평균' : '최근 30일 기준 평균';
+    $('f-7').textContent = r7 ? r7[1] + '건' : '—';
+    $('f-30').textContent = r30 ? r30[1] + '건' + (cover < 30 ? ' (불러온 기간)' : '') : '—';
+    $('f-last').textContent = d.tr[0] ? d.tr[0].w : '—';
+
+    // ② 즉시 판매 수익
+    var sellNet = sellNow ? net(sellNow, rate) : 0;
+    var profit = cost && sellNow ? sellNet - cost : null, roi = profit != null ? profit / cost * 100 : null;
+    var be = cost ? breakEven(cost, rate) : 0;
+    var pGrade = profit == null ? null : roi >= roiTh ? 'ok' : profit >= 0 ? 'small' : 'loss';
+    var av = $('p-avail');
+    av.textContent = sellNow ? '가능' : '불가';
+    av.className = 'grade ' + (sellNow ? 'g-good' : 'g-bad');
+    var pm = $('p-main');
+    pm.textContent = sellNow ? won(sellNow) : '즉시 판매 불가';
+    pm.className = 'axis-main' + (sellNow ? '' : ' neg');
+    pm.nextElementSibling.hidden = !sellNow;
+    $('p-fee-wrap').hidden = !sellNow;
+    var psub = $('p-sub');
+    psub.hidden = !!sellNow;
+    psub.textContent = sellNow ? '' : '지금은 구매 입찰이 없어 바로 팔 수 없어요. 판매 입찰로만 팔 수 있어요.';
+    $('p-net').textContent = sellNow ? won(sellNet) : '—';
+    function pair(pid, nid, price){ $(pid).textContent = price ? won(price) : '—'; $(nid).textContent = price ? '정산 ' + won(net(price, rate)) : ''; }
+    pair('p-last', 'p-lnet', last);
+    pair('p-a7', 'p-a7n', r7 && r7[1] ? r7[2] : 0);
+    pair('p-a30', 'p-a30n', r30 && r30[1] ? r30[2] : 0);
+    var pg = $('p-grade');
+    pg.textContent = { ok: '충분', small: '소폭', loss: '손해' }[pGrade] || '';
+    pg.className = 'grade' + (pGrade === 'ok' ? ' g-good' : pGrade === 'small' ? ' g-mid' : pGrade === 'loss' ? ' g-bad' : '');
+    pg.hidden = !pGrade;
+    var pp = $('p-profit');
+    pp.textContent = profit != null ? signedWon(profit) + ' (' + pctText(roi) + ')' : sellNow ? '구매가를 넣으면 계산해요' : '즉시 판매가가 없어 계산할 수 없어요';
+    pp.className = 'p-profit' + (profit == null ? ' p-empty' : profit >= 0 ? ' pos' : ' neg');
+    $('p-cost').textContent = cost ? won(cost) : '—';
+    $('p-be').textContent = be ? won(be) : '—';
+
+  }
+  window.kreamJudge = function(){ judge(); };
+
+  $('jd-buy').addEventListener('input', function(){ fmtAmt(this, jdCur === 'KRW' ? 0 : 2); judge(); });
+  $('jd-extra').addEventListener('input', function(){ var n = num(this.value); this.value = n ? n.toLocaleString('ko-KR') : ''; judge(); });
+  $('jd-cur').addEventListener('change', function(){ jdCur = this.value; fmtAmt($('jd-buy'), jdCur === 'KRW' ? 0 : 2); judge(); });
+  lvSel.addEventListener('change', judge);
+  function fromHash(){ var d = readHash(); if (d) { show(d); select($('tab-search')); return true; } return false; }
+  window.addEventListener('hashchange', fromHash);
+  if (!fromHash()) { var first = cache[0] || PRODUCTS[0]; if (first) show(first); }
 })();
 </script>
 </body>
